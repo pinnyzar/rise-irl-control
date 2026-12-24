@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rise Irl Toolkit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            obsidian: '#0B0D12',
+            card: '#131722',
+            cardElevated: '#181D2B',
+            line: '#23293A',
+            rise: '#7C5CFF',
+            riseHover: '#6B47FF',
+            healthy: '#10B981',
+            warn: '#F59E0B',
+            danger: '#F43F5E'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0B0D12;
+      color: #F3F4F6;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(124, 92, 255, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 90%, rgba(16, 185, 129, 0.06), transparent 32%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(19, 23, 34, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    @keyframes deadzone-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); border-color: rgba(244, 63, 94, 0.85); }
+      50% { box-shadow: 0 0 24px 2px rgba(244, 63, 94, 0.5); border-color: rgba(254, 205, 211, 0.95); }
+    }
+    .deadzone-alert {
+      animation: deadzone-pulse 1.2s ease-in-out infinite;
+    }
+    input[type="range"].mixer-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #23293A;
+      outline: none;
+    }
+    input[type="range"].mixer-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #7C5CFF;
+      border: 2px solid #F3F4F6;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(124, 92, 255, 0.6);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0D12; }
+    ::-webkit-scrollbar-thumb { background: #2A3145; border-radius: 9999px; }
+    @media (max-width: 1023px) {
+      .mobile-hidden { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rise/30 selection:text-white">
+
+  <!-- LOGIN GATE OVERLAY -->
+  <div id="loginGate" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-obsidian" style="background-image: radial-gradient(circle at 18% 15%, rgba(124, 92, 255, 0.16), transparent 40%), radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.09), transparent 36%);">
+    <div class="glass-card border border-line rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2.5">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rise to-indigo-500 flex items-center justify-center shadow-xl shadow-rise/30">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17l7-10 7 10" />
+            <path d="M8.5 17l3.5-5 3.5 5" opacity="0.65" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-white">Rise Irl Toolkit</h1>
+          <p class="text-xs text-gray-400 mt-0.5">Sign in to access the broadcast deck &amp; telemetry</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="Enter username" class="w-full bg-obsidian border border-line rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-rise transition" required />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" class="w-full bg-obsidian border border-line rounded-xl px-4 py-3 pr-12 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-rise transition" required />
+            <button id="toggleLoginPass" type="button" title="Show/Hide Password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">
+              <svg id="loginEyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-xs text-gray-300 cursor-pointer select-none">
+          <input id="loginRemember" type="checkbox" class="w-4 h-4 accent-rise rounded" checked />
+          <span>Remember session on this device</span>
+        </label>
+
+        <div id="loginError" class="hidden rounded-xl border border-danger/40 bg-danger/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+          Invalid username or password.
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-rise hover:bg-riseHover text-white font-extrabold text-sm tracking-wide shadow-lg shadow-rise/25 active:scale-[0.98] transition">
+          Sign In to Rise Irl Toolkit
+        </button>
+      </form>
+
+      <div class="border-t border-line pt-4">
+        <button id="openRegisterBtn" type="button" class="w-full py-2.5 rounded-xl bg-obsidian hover:bg-cardElevated border border-line text-gray-200 font-bold text-xs tracking-wide transition">
+          Create Account (Requires Admin Approval)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT (PENDING APPROVAL) MODAL -->
+  <div id="registerModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card border border-line rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-white">Create Account</h2>
+          <p class="text-xs text-gray-400">Username &amp; password only • Admin must approve before sign-in</p>
+        </div>
+        <button id="closeRegisterBtn" type="button" class="p-2 rounded-xl bg-obsidian border border-line text-gray-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="registerForm" class="space-y-3.5">
+        <div>
+          <label for="regUsername" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">Username</label>
+          <input id="regUsername" type="text" autocomplete="username" placeholder="Choose username" class="w-full bg-obsidian border border-line rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-rise transition" required />
+        </div>
+        <div>
+          <label for="regPassword" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">Password</label>
+          <input id="regPassword" type="password" autocomplete="new-password" placeholder="Choose password" class="w-full bg-obsidian border border-line rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-rise transition" required />
+        </div>
+        <div id="registerFeedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-rise hover:bg-riseHover text-white font-extrabold text-sm shadow-lg shadow-rise/25 transition">
+          Submit for Admin Approval
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="flex min-h-screen hidden">
+    <!-- DESKTOP SIDEBAR (Hidden on Mobile) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-line bg-[#0E1118]/90 backdrop-blur-xl p-4 justify-between sticky top-0 h-screen">
+      <div class="space-y-6">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-3 px-1">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rise to-indigo-500 flex items-center justify-center shadow-lg shadow-rise/25 shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17l7-10 7 10" />
+              <path d="M8.5 17l3.5-5 3.5 5" opacity="0.65" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-lg font-black tracking-tight leading-none text-white">RISE</div>
+            <div class="text-[11px] font-semibold tracking-wider uppercase text-rise mt-0.5">Irl Toolkit</div>
+          </div>
+        </div>
+
+        <!-- Quick Status Pills -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">Connections</div>
+          <div class="glass-card rounded-xl p-2.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400">Tailscale Host</span>
+              <span id="sideHost" class="font-mono font-semibold text-gray-200 truncate max-w-[110px]">Demo</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400">OBS WebSocket</span>
+              <span id="sideObsBadge" class="inline-flex items-center gap-1.5 font-semibold text-rise">
+                <span class="w-2 h-2 rounded-full bg-rise"></span>Sim
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400">MediaMTX</span>
+              <span id="sideMtxBadge" class="inline-flex items-center gap-1.5 font-semibold text-healthy">
+                <span class="w-2 h-2 rounded-full bg-healthy"></span>Ready
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Shortcuts -->
+        <nav class="space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1 mb-1">Workspace</div>
+          <a href="#telemetry" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-rise/15 text-white font-semibold text-sm border border-rise/30">
+            <svg class="w-4 h-4 text-rise" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            Telemetry Deck
+          </a>
+          <a href="#controls" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-cardElevated text-gray-300 font-medium text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+            OBS &amp; Mixer
+          </a>
+          <a href="#markers" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-cardElevated text-gray-300 font-medium text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+            Clip Markers
+          </a>
+          <a href="#guide" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-cardElevated text-gray-300 font-medium text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+            Setup Guide
+          </a>
+        </nav>
+
+        <!-- Quick Scene Jump -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">Instant Switch</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-quick-scene="Live" class="quick-scene-btn py-2.5 rounded-xl bg-healthy/15 border border-healthy/40 text-healthy font-bold text-xs hover:bg-healthy/25 active:scale-95 transition">LIVE</button>
+            <button data-quick-scene="BRB" class="quick-scene-btn py-2.5 rounded-xl bg-warn/15 border border-warn/40 text-warn font-bold text-xs hover:bg-warn/25 active:scale-95 transition">BRB</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="space-y-2 pt-4 border-t border-line">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian/70 border border-line text-xs">
+          <div class="min-w-0">
+            <div id="sideUserName" class="font-bold text-white truncate">pinzar</div>
+            <div id="sideUserRole" class="text-[10px] font-semibold uppercase tracking-wider text-rise">Admin</div>
+          </div>
+          <button id="sideLogoutBtn" class="px-2.5 py-1.5 rounded-lg bg-danger/15 hover:bg-danger/25 border border-danger/30 text-danger font-bold text-[10px] uppercase tracking-wider transition">Log Out</button>
+        </div>
+        <button id="sideDemoToggle" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-card border border-line hover:border-rise/50 text-xs font-semibold transition">
+          <span>Demo Mode</span>
+          <span id="sideDemoPill" class="px-2 py-0.5 rounded-full bg-rise/20 text-rise text-[10px] font-bold">ON</span>
+        </button>
+        <button id="sideSettingsBtn" class="w-full py-2.5 rounded-xl bg-rise hover:bg-riseHover text-white font-bold text-xs shadow-lg shadow-rise/20 transition active:scale-[0.98]">
+          Tailscale &amp; OBS Settings
+        </button>
+        <button id="sideAdminBtn" class="hidden w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-bold text-xs transition flex items-center justify-between px-3">
+          <span>Admin Settings</span>
+          <span id="sidePendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-black text-[10px] font-black">0</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header (Always visible) -->
+      <header class="sticky top-0 z-30 border-b border-line bg-obsidian/85 backdrop-blur-xl px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Mobile Brand -->
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-rise to-indigo-500 flex items-center justify-center shrink-0 shadow-md shadow-rise/25">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17l7-10 7 10" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Rise Irl Toolkit</h1>
+              <span id="headerStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-healthy/15 text-healthy border border-healthy/30 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-healthy"></span>Healthy
+              </span>
+            </div>
+            <p id="headerSub" class="text-[11px] text-gray-400 font-mono truncate">Demo Simulation • live/camera</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="topGuideBtn" title="Setup & Test Guide" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-card border border-line hover:border-rise/50 text-gray-200 active:scale-95 transition">
+            <span>Setup Guide</span>
+            <span id="topGuideProgress" class="px-1.5 py-0.5 rounded bg-rise/20 text-rise font-mono text-[10px]">0/5</span>
+          </button>
+          <span id="topRoleModeBadge" class="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-rise/15 text-rise border border-rise/30">
+            Host: MediaMTX
+          </span>
+          <button id="topAdminBtn" title="Admin Settings" class="hidden relative px-2.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-bold active:scale-95 transition">
+            <span>Admin</span>
+            <span id="topPendingBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[10px] font-black">0</span>
+          </button>
+          <button id="topSettingsBtn" title="Settings" class="p-2 rounded-xl bg-card border border-line hover:border-rise/50 text-gray-200 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+          <button id="topLogoutBtn" title="Log Out" class="px-2.5 py-2 rounded-xl bg-danger/15 border border-danger/30 text-danger text-[11px] font-bold active:scale-95 transition">Out</button>
+        </div>
+      </header>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="flex-1 p-3 sm:p-6 space-y-5 pb-24 lg:pb-8 max-w-6xl w-full mx-auto">
+        <!-- Dead-zone / Low-bitrate alert banner -->
+        <div id="deadZoneBanner" class="hidden deadzone-alert rounded-2xl border-2 bg-danger/20 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-rose-200">Signal Alert</div>
+            <div class="text-xs text-rose-100">Camera feed stalled or below threshold. Switch to BRB to protect the stream.</div>
+          </div>
+          <button id="bannerBrbBtn" type="button" class="px-3.5 py-2 rounded-xl bg-danger text-white font-extrabold text-xs shrink-0">Switch BRB</button>
+        </div>
+
+        <!-- Telemetry Tab -->
+        <section id="telemetry" data-tab="telemetry" class="space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Bitrate</div>
+              <div id="kpiBitrate" class="text-2xl sm:text-3xl font-black font-mono text-healthy mt-1">0</div>
+              <div id="kpiBitrateNote" class="text-[11px] text-gray-400 mt-0.5">Waiting for host</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Feed Status</div>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span id="kpiFeedDot" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+                <span id="kpiFeedText" class="text-lg font-black text-white">STANDBY</span>
+              </div>
+              <div id="kpiFeedPath" class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">live/camera</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Stream Timer</div>
+              <div id="kpiUptime" class="text-2xl font-black font-mono text-white mt-1">00:00:00</div>
+              <div id="kpiStreamState" class="text-[11px] text-gray-400 mt-0.5">Standby</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Readers / RX</div>
+              <div id="kpiReaders" class="text-2xl font-black font-mono text-rise mt-1">0</div>
+              <div id="kpiBytes" class="text-[11px] font-mono text-gray-400 mt-0.5">0 B rx</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Bitrate Sparkline</h2>
+                <span class="text-[11px] font-mono text-gray-500">2s poll</span>
+              </div>
+              <div class="h-44 w-full">
+                <canvas id="bitrateCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Shared Preview</h2>
+                <span id="previewBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rise/20 text-rise border border-rise/30">OBS Only</span>
+              </div>
+              <div id="previewContainer" class="flex-1 min-h-[150px] rounded-xl overflow-hidden border border-line bg-obsidian"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Controls Tab -->
+        <section id="controls" data-tab="controls" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-4 lg:col-span-2 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">OBS Scene Switcher</h2>
+                <p id="obsDeckStatus" class="text-[11px] font-mono text-gray-400">OBS: Disconnected</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="activeScenePill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rise/20 text-rise border border-rise/30">Active: IRL</span>
+                <button id="refreshScenesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian border border-line hover:border-rise/50 text-xs font-bold text-gray-200">Sync OBS</button>
+                <button id="refreshFeedBtn" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian border border-line hover:border-rise/50 text-xs font-bold text-gray-200">Poll MTX</button>
+              </div>
+            </div>
+
+            <div id="sceneGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <input id="customSceneInput" type="text" placeholder="Add scene (e.g. IRL, Desktop, Starting)" class="flex-1 bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rise" />
+              <button id="addSceneBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rise hover:bg-riseHover text-white font-bold text-xs">+ Add Scene</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-extrabold text-white">Broadcast &amp; Audio</h2>
+            <button id="streamToggleBtn" type="button" class="w-full h-14 sm:h-16 rounded-2xl font-extrabold text-sm tracking-wide border transition flex items-center justify-center gap-2.5 active:scale-[0.98] bg-healthy/15 border-healthy/40 text-healthy hover:bg-healthy/25">
+              <span id="streamToggleText">Start Stream (Tap to Arm)</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="recordBtn" type="button" class="h-12 rounded-xl bg-obsidian border border-line hover:border-rise/40 flex items-center justify-center gap-2 text-xs font-bold text-gray-200">
+                <span id="recordDot" class="w-3 h-3 rounded-full bg-gray-500"></span>
+                <span id="recordText">Record</span>
+              </button>
+              <button id="micMuteBtn" type="button" class="h-12 rounded-xl bg-obsidian border border-line hover:border-rise/40 flex items-center justify-center gap-2 text-xs font-bold text-gray-200">
+                <svg id="micIcon" class="w-5 h-5 text-healthy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+                <span id="micText">Mic Live</span>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-line space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Mixer</div>
+              <div id="mixerList" class="space-y-2"></div>
+            </div>
+
+            <div class="pt-2 border-t border-line space-y-2 text-xs">
+              <label class="flex items-center justify-between text-gray-300">
+                <span>Auto-BRB on Dead Zone</span>
+                <input id="autoBrbToggle" type="checkbox" class="w-4 h-4 accent-rise" checked />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-gray-400 mb-1">Low kbps</label>
+                  <input id="lowBitrateInput" type="number" value="800" class="w-full bg-obsidian border border-line rounded-lg px-2.5 py-1.5 font-mono text-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-gray-400 mb-1">Timeout (s)</label>
+                  <input id="deadTimeoutInput" type="number" value="6" class="w-full bg-obsidian border border-line rounded-lg px-2.5 py-1.5 font-mono text-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Markers Tab -->
+        <section id="markers" data-tab="markers" class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-white">Clip Markers &amp; Event Log</h2>
+            <div class="flex items-center gap-2">
+              <button id="exportLogBtn" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian border border-line text-xs font-bold text-gray-200">Export JSON</button>
+              <button id="clearLogBtn" type="button" class="px-3 py-1.5 rounded-xl bg-danger/15 border border-danger/30 text-xs font-bold text-danger">Clear</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="markerNoteInput" type="text" placeholder="Add clip note (e.g. funny moment, cafe switch)" class="flex-1 bg-obsidian border border-line rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rise" />
+            <button id="dropMarkerBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rise hover:bg-riseHover text-white font-bold text-xs">Drop Marker</button>
+          </div>
+          <ul id="eventLogList" class="divide-y divide-line text-xs max-h-64 overflow-y-auto"></ul>
+        </section>
+
+        <!-- Setup Guide Tab -->
+        <section id="guide" data-tab="guide" class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">Setup &amp; Test Guide</h2>
+              <p id="guideProgressBadge" class="text-[11px] font-mono text-gray-400">0 / 5 steps checked</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-obsidian border border-line p-0.5 text-[11px] font-bold">
+                <button id="guideRoleHost" type="button" class="px-2.5 py-1 rounded-lg">Host</button>
+                <button id="guideRoleController" type="button" class="px-2.5 py-1 rounded-lg">Controller</button>
+              </div>
+              <div class="inline-flex rounded-xl bg-obsidian border border-line p-0.5 text-[11px] font-bold">
+                <button id="guideOsMac" type="button" class="px-2.5 py-1 rounded-lg">Mac</button>
+                <button id="guideOsWin" type="button" class="px-2.5 py-1 rounded-lg">Windows</button>
+              </div>
+              <button id="openTutorialModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rise/20 border border-rise/40 text-rise font-bold text-xs">Open Wizard</button>
+            </div>
+          </div>
+          <div id="guideInlineChecklist" class="space-y-2.5"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SEPARATE ADMIN SETTINGS MODAL -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="glass-card border border-amber-500/30 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-500/40 mb-1">Admin Only</span>
+          <h3 class="text-base font-extrabold text-white">Admin Settings &amp; Approvals</h3>
+          <p class="text-[11px] text-gray-400">Separate from member OBS &amp; relay settings</p>
+        </div>
+        <button id="closeAdminBtn" type="button" class="p-2 rounded-xl bg-obsidian border border-line text-gray-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Pending Account Approvals -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Pending Approvals</h4>
+          <span id="pendingCountLabel" class="text-[11px] font-mono text-gray-400">0 pending</span>
+        </div>
+        <div id="pendingUsersContainer" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Team & Access User Management -->
+      <div id="teamAccessSection" class="border-t border-line pt-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold text-white">Approved Accounts</h4>
+            <p class="text-[11px] text-gray-400">Manage usernames, passwords, and roles</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="exportUsersBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cardElevated border border-line hover:border-rise/50 text-gray-200">Export JSON</button>
+            <label class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cardElevated border border-line hover:border-rise/50 text-gray-200 cursor-pointer">
+              Import JSON
+              <input id="importUsersInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="usersListContainer" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+
+        <div class="bg-obsidian border border-line rounded-xl p-3 space-y-2.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Add Approved Account</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newUserName" type="text" placeholder="Username" class="bg-card border border-line rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-rise" />
+            <input id="newUserPass" type="text" placeholder="Password" class="bg-card border border-line rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-rise" />
+            <select id="newUserRole" class="bg-card border border-line rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-rise">
+              <option value="Member">Member</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button id="addUserBtn" type="button" class="w-full py-2 rounded-lg bg-rise/20 hover:bg-rise/30 border border-rise/40 text-rise font-bold text-xs transition">
+            + Add User
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0E1118]/95 backdrop-blur-xl border-t border-line px-2 py-2 grid grid-cols-4 gap-1">
+    <button data-mobile-tab="telemetry" class="mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold bg-rise/20 text-white">
+      <svg class="w-5 h-5 text-rise" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+      Telemetry
+    </button>
+    <button data-mobile-tab="controls" class="mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+      Controls
+    </button>
+    <button data-mobile-tab="markers" class="mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+      Markers
+    </button>
+    <button data-mobile-tab="guide" class="mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+      Guide
+    </button>
+  </nav>
+
+  <!-- TAILSCALE & CONNECTION SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="glass-card border border-line rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">OBS &amp; Cloud Relay Settings</h3>
+          <p class="text-[11px] text-gray-400">Saved locally on this device</p>
+        </div>
+        <button id="closeSettingsBtn" class="p-2 rounded-xl bg-obsidian border border-line text-gray-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Member Role Selector -->
+      <div class="space-y-1.5">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Your Setup Role</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cfgRoleHostBtn" type="button" class="p-3 rounded-xl border text-left transition">
+            <div class="text-xs font-extrabold text-white">Camera Host</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">Runs MediaMTX + OBS</div>
+          </button>
+          <button id="cfgRoleControllerBtn" type="button" class="p-3 rounded-xl border text-left transition">
+            <div class="text-xs font-extrabold text-white">Stream Controller</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">OBS only (uses host feed)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- OBS Connection Mode: Direct Tailscale vs Cloud OBS Relay -->
+      <div class="space-y-1.5">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400">OBS Connection Method</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cfgConnDirectBtn" type="button" class="p-2.5 rounded-xl border text-left transition">
+            <div class="text-xs font-bold text-white">Direct Tailscale WS</div>
+            <div class="text-[10px] text-gray-400">ws://IP:4455</div>
+          </button>
+          <button id="cfgConnCloudBtn" type="button" class="p-2.5 rounded-xl border text-left transition">
+            <div class="text-xs font-bold text-white">Cloud OBS Relay</div>
+            <div class="text-[10px] text-gray-400">wss:// relay (OBS Blade / remote)</div>
+          </button>
+        </div>
+      </div>
+
+      <div id="directFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Tailscale PC IP / Hostname</label>
+          <input id="cfgHost" type="text" placeholder="100.x.y.z" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">OBS WebSocket Port</label>
+          <input id="cfgObsPort" type="number" placeholder="4455" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">OBS WebSocket Password</label>
+          <input id="cfgObsPass" type="password" placeholder="Optional if auth is disabled" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+      </div>
+
+      <div id="cloudFields" class="hidden space-y-3 text-sm bg-obsidian/70 border border-line rounded-xl p-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Cloud OBS Relay URL (wss://)</label>
+          <input id="cfgCloudUrl" type="text" placeholder="wss://your-relay-host/obs" class="w-full bg-card border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Room / Session ID</label>
+            <input id="cfgCloudRoom" type="text" placeholder="rise-crew-1" class="w-full bg-card border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Relay Token / Password</label>
+            <input id="cfgCloudToken" type="password" placeholder="Optional token" class="w-full bg-card border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+          </div>
+        </div>
+      </div>
+
+      <div id="hostMtxFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">MediaMTX API Host</label>
+          <input id="cfgMtxHost" type="text" placeholder="100.x.y.z (or host IP)" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">MediaMTX API Port</label>
+          <input id="cfgMtxPort" type="number" placeholder="9997" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">MediaMTX Path</label>
+          <input id="cfgMtxPath" type="text" placeholder="live/camera" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Shared Preview URL (Optional)</label>
+          <input id="cfgPreviewUrl" type="text" placeholder="http://host-ip:8889/live/camera" class="w-full bg-obsidian border border-line rounded-xl px-3 py-2.5 font-mono text-white focus:outline-none focus:border-rise" />
+        </div>
+      </div>
+
+      <div class="bg-obsidian/80 border border-line rounded-xl p-3 text-[11px] text-gray-400 leading-relaxed space-y-1">
+        <p class="font-bold text-rise">Quick Cheat Sheet:</p>
+        <p id="settingsObsTip">1. Turn on OBS WebSocket (port 4455) over Tailscale (works with OBS Blade), or use a Cloud OBS Relay wss:// URL.</p>
+        <p id="settingsMtxTip">2. Only the Camera Host runs MediaMTX; everyone else just controls their own OBS.</p>
+        <p id="settingsHostTip">3. Switch between IRL, Desktop, and BRB directly from the OBS Scene Switcher.</p>
+      </div>
+
+      <button id="saveSettingsBtn" class="w-full py-3 rounded-xl bg-rise hover:bg-riseHover text-white font-extrabold text-sm shadow-lg shadow-rise/25 active:scale-[0.98] transition">
+        Save &amp; Apply Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-opacity duration-200 bg-cardElevated border border-line text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap">
+    Action completed
+  </div>
+
+  <!-- INTERACTIVE SETUP & TEST WIZARD MODAL -->
+  <div id="tutorialModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card border border-line rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rise/20 text-rise border border-rise/30 mb-1">Welcome to Rise</span>
+          <h3 class="text-lg font-black text-white">Simple Setup Wizard</h3>
+          <p class="text-xs text-gray-400">Separate steps for the Camera Host (MediaMTX) vs. Stream Controllers (OBS only).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-xl bg-obsidian border border-line p-0.5 text-[11px] font-bold" role="group" aria-label="Wizard Role">
+            <button id="wizRoleHost" type="button" class="px-2.5 py-1 rounded-lg text-gray-400 transition">Host</button>
+            <button id="wizRoleController" type="button" class="px-2.5 py-1 rounded-lg text-gray-400 transition">Controller</button>
+          </div>
+          <div class="inline-flex rounded-xl bg-obsidian border border-line p-0.5 text-[11px] font-bold" role="group" aria-label="Wizard Host OS">
+            <button id="wizOsMac" type="button" class="guide-os-btn px-2.5 py-1 rounded-lg text-gray-400 transition">Mac</button>
+            <button id="wizOsWin" type="button" class="guide-os-btn px-2.5 py-1 rounded-lg text-gray-400 transition">Windows</button>
+          </div>
+          <button id="closeTutorialBtn" class="p-2 rounded-xl bg-obsidian border border-line text-gray-300 hover:text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-obsidian overflow-hidden border border-line">
+        <div id="wizardProgressBar" class="h-full bg-rise transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="wizardChecklist" class="space-y-2.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
+        <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+          <input id="dontShowTutorialAgain" type="checkbox" class="w-4 h-4 accent-rise rounded" />
+          <span>Don't auto-open after sign in</span>
+        </label>
+        <button id="doneTutorialBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rise hover:bg-riseHover text-white font-extrabold text-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rise_irl_control_cfg_v2';
+    const LOG_KEY = 'rise_irl_control_log_v1';
+    const USERS_KEY = 'rise_irl_control_users_v1';
+    const PENDING_USERS_KEY = 'rise_irl_control_pending_users_v1';
+    const SESSION_KEY = 'rise_irl_control_session_v1';
+    const TUTORIAL_KEY = 'rise_irl_control_tutorial_v2';
+    const HISTORY_LEN = 30;
+
+    let config = {
+      role: 'host', // 'host' (MediaMTX + OBS) | 'controller' (OBS only, shares host camera)
+      connMode: 'direct', // 'direct' (ws://IP:port) | 'cloud' (wss:// relay)
+      host: '100.x.y.z',
+      obsPort: 4455,
+      obsPass: '',
+      cloudUrl: '',
+      cloudRoom: '',
+      cloudToken: '',
+      mtxHost: '100.x.y.z',
+      mtxPort: 9997,
+      mtxPath: 'live/camera',
+      previewUrl: '',
+      autoBrb: true,
+      lowBitrate: 800,
+      deadTimeout: 6
+    };
+
+    let state = {
+      obsConnected: false,
+      mtxConnected: false,
+      mtxReady: false,
+      mtxReaders: 0,
+      mtxBytes: 0,
+      prevBytes: null,
+      prevTime: null,
+      bitrateKbps: 0,
+      history: Array(HISTORY_LEN).fill(0),
+      scenes: ['IRL', 'Desktop', 'BRB'],
+      activeScene: 'IRL',
+      streaming: false,
+      streamSeconds: 0,
+      armedStop: false,
+      armedTimer: null,
+      recording: false,
+      micMuted: false,
+      lowSince: null,
+      logs: [],
+      mixer: [
+        { name: 'Mic / Comms', volume: 85, muted: false },
+        { name: 'Shared Camera Audio', volume: 90, muted: false },
+        { name: 'Desktop / Alerts', volume: 60, muted: false }
+      ]
+    };
+
+    let obsWs = null;
+    let obsReqId = 1;
+    let pollTimer = null;
+    let uptimeTimer = null;
+    let toastTimer = null;
+
+    const DEFAULT_USERS = [
+      { username: 'riseadmin', password: '4153gangadmin', role: 'Admin' },
+      { username: 'rise', password: '4153gang', role: 'Member' }
+    ];
+
+    const HOST_STEPS = [
+      {
+        id: 'host_tailscale',
+        title: '1. Camera Host: Copy Your Tailscale IP',
+        descByOs: {
+          mac: 'Open Tailscale in your menu bar and copy your 100.x.y.z IP. Share this IP with your crew so they can view the camera.',
+          windows: 'Open Tailscale on your PC and copy your 100.x.y.z IP. Share this IP with your crew so they can view the camera.'
+        },
+        snippetByOs: {
+          mac: 'mkdir -p ~/RiseIRL && cd ~/RiseIRL && python3 -m http.server 8080',
+          windows: 'mkdir C:\\RiseIRL && cd C:\\RiseIRL && python -m http.server 8080'
+        }
+      },
+      {
+        id: 'host_mediamtx',
+        title: '2. Camera Host: Start MediaMTX',
+        descByOs: {
+          mac: 'Only the camera host runs MediaMTX. Add the API lines to mediamtx.yml and start it.',
+          windows: 'Only the camera host runs MediaMTX. Add the API lines to mediamtx.yml and run mediamtx.exe.'
+        },
+        snippetByOs: {
+          mac: "api: yes\napiAddress: :9997\napiAllowOrigin: '*'\n./mediamtx",
+          windows: "api: yes\napiAddress: :9997\napiAllowOrigin: '*'\n.\\mediamtx.exe"
+        }
+      },
+      {
+        id: 'host_moblin',
+        title: '3. Camera Host: Send Phone Camera via SRT',
+        descByOs: {
+          mac: 'In Moblin on your phone, send SRT to your Mac Tailscale IP.',
+          windows: 'In Moblin on your phone, send SRT to your PC Tailscale IP.'
+        },
+        snippetByOs: {
+          mac: 'srt://<host-tailscale-ip>:8890?streamid=publish:live/camera',
+          windows: 'srt://<host-tailscale-ip>:8890?streamid=publish:live/camera'
+        }
+      },
+      {
+        id: 'host_obs',
+        title: '4. Connect OBS (Tailscale / OBS Blade or Relay)',
+        descByOs: {
+          mac: 'Since the crew uses Tailscale + OBS Blade, enable OBS WebSocket (port 4455) in OBS → Settings → WebSocket Server Settings. Only pick Cloud OBS Relay if you run a wss:// bridge for remote control.',
+          windows: 'Since the crew uses Tailscale + OBS Blade, enable OBS WebSocket (port 4455) in OBS → Tools → WebSocket Server Settings. Only pick Cloud OBS Relay if you run a wss:// bridge for remote control.'
+        }
+      },
+      {
+        id: 'host_verify',
+        title: '5. Test OBS & MediaMTX',
+        desc: 'Run a live connection test or drop a test clip marker.',
+        isTestStep: true
+      }
+    ];
+
+    const CONTROLLER_STEPS = [
+      {
+        id: 'ctrl_role',
+        title: '1. Controller: Skip MediaMTX',
+        desc: 'You do NOT need to install or run MediaMTX. The Camera Host shares the camera feed for everyone.'
+      },
+      {
+        id: 'ctrl_obs',
+        title: '2. Turn On Your OBS WebSocket (Tailscale / OBS Blade)',
+        descByOs: {
+          mac: 'Match your OBS Blade setup: turn on OBS WebSocket (port 4455) in OBS → Settings → WebSocket Server Settings and use your Tailscale IP.',
+          windows: 'Match your OBS Blade setup: turn on OBS WebSocket (port 4455) in OBS → Tools → WebSocket Server Settings and use your Tailscale IP.'
+        }
+      },
+      {
+        id: 'ctrl_cloud',
+        title: '3. Cloud OBS Relay (Optional Bridge)',
+        desc: 'Tailscale + OBS Blade already works directly. Only switch to Cloud OBS Relay in Settings if you have a wss:// bridge forwarding OBS WebSocket v5 requests to your room.',
+        snippet: 'wss://<your-relay-domain>/obs'
+      },
+      {
+        id: 'ctrl_scenes',
+        title: '4. Sync & Switch Scenes (IRL / Desktop)',
+        desc: 'Use Sync OBS or + Add Scene in the OBS Scene Switcher to jump between IRL, Desktop, and BRB.'
+      },
+      {
+        id: 'ctrl_verify',
+        title: '5. Test OBS Connection',
+        desc: 'Verify your OBS connection and drop a test clip marker.',
+        isTestStep: true
+      }
+    ];
+
+    let users = [];
+    let pendingUsers = [];
+    let currentUser = null;
+    let tutorialState = {
+      completed: {},
+      hideAuto: false,
+      os: /mac/i.test(navigator.platform || navigator.userAgent) ? 'mac' : 'windows',
+      roleTrack: 'host'
+    };
+    let lastTestResults = { obs: null, mtx: null };
+    let revealedPasswords = {};
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function addLog(tag, message) {
+      const entry = {
+        time: new Date().toISOString(),
+        tag,
+        message,
+        scene: state.activeScene,
+        bitrateKbps: state.bitrateKbps
+      };
+      state.logs.unshift(entry);
+      if (state.logs.length > 100) state.logs.pop();
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(state.logs)); } catch (e) {}
+      renderLogs();
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) config = { ...config, ...JSON.parse(saved) };
+        const savedLogs = localStorage.getItem(LOG_KEY);
+        if (savedLogs) state.logs = JSON.parse(savedLogs);
+      } catch (e) {}
+      if (!state.logs.length) {
+        addLog('SYSTEM', 'Rise Irl Toolkit ready. Configure OBS or Cloud OBS Relay in Settings.');
+      }
+      syncInputs();
+    }
+
+    function syncInputs() {
+      $('cfgHost').value = config.host;
+      $('cfgObsPort').value = config.obsPort;
+      $('cfgObsPass').value = config.obsPass;
+      $('cfgCloudUrl').value = config.cloudUrl;
+      $('cfgCloudRoom').value = config.cloudRoom;
+      $('cfgCloudToken').value = config.cloudToken;
+      $('cfgMtxHost').value = config.mtxHost || config.host;
+      $('cfgMtxPort').value = config.mtxPort;
+      $('cfgMtxPath').value = config.mtxPath;
+      $('cfgPreviewUrl').value = config.previewUrl;
+      $('autoBrbToggle').checked = !!config.autoBrb;
+      $('lowBitrateInput').value = config.lowBitrate;
+      $('deadTimeoutInput').value = config.deadTimeout;
+      syncSettingsModeButtons();
+    }
+
+    function syncSettingsModeButtons() {
+      const activeBtn = 'p-3 rounded-xl border text-left transition bg-rise/20 border-rise';
+      const idleBtn = 'p-3 rounded-xl border text-left transition bg-obsidian border-line hover:border-rise/40';
+      if ($('cfgRoleHostBtn')) $('cfgRoleHostBtn').className = config.role === 'host' ? activeBtn : idleBtn;
+      if ($('cfgRoleControllerBtn')) $('cfgRoleControllerBtn').className = config.role === 'controller' ? activeBtn : idleBtn;
+
+      const activeConn = 'p-2.5 rounded-xl border text-left transition bg-rise/20 border-rise';
+      const idleConn = 'p-2.5 rounded-xl border text-left transition bg-obsidian border-line hover:border-rise/40';
+      if ($('cfgConnDirectBtn')) $('cfgConnDirectBtn').className = config.connMode === 'direct' ? activeConn : idleConn;
+      if ($('cfgConnCloudBtn')) $('cfgConnCloudBtn').className = config.connMode === 'cloud' ? activeConn : idleConn;
+
+      if ($('directFields')) $('directFields').classList.toggle('hidden', config.connMode !== 'direct');
+      if ($('cloudFields')) $('cloudFields').classList.toggle('hidden', config.connMode !== 'cloud');
+      if ($('hostMtxFields')) $('hostMtxFields').classList.toggle('hidden', config.role !== 'host');
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    }
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return '0 B';
+      const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(b) / Math.log(1024));
+      return (b / Math.pow(1024, i)).toFixed(i >= 2 ? 2 : 0) + ' ' + u[i];
+    }
+
+    function formatTimer(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    }
+
+    /* ---------------- CANVAS SPARKLINE CHART ---------------- */
+    function drawChart() {
+      const canvas = $('bitrateCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = 16;
+      const maxVal = Math.max(5500, config.lowBitrate * 2, ...state.history);
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = pad + (i / 3) * (h - pad * 2);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const thY = h - pad - (config.lowBitrate / maxVal) * (h - pad * 2);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, thY);
+      ctx.lineTo(w, thY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+      ctx.font = '600 10px Inter, system-ui, sans-serif';
+      ctx.fillText(`Threshold ${config.lowBitrate} kbps`, 8, Math.max(12, thY - 5));
+
+      const isLost = config.role === 'host' && (!state.mtxReady || state.bitrateKbps <= 0);
+      const isLow = config.role === 'host' && !isLost && state.bitrateKbps < config.lowBitrate;
+      const strokeColor = isLost ? '#F43F5E' : isLow ? '#F59E0B' : '#10B981';
+      const fillTop = isLost ? 'rgba(244,63,94,0.28)' : isLow ? 'rgba(245,158,11,0.25)' : 'rgba(16,185,129,0.25)';
+
+      const step = w / (state.history.length - 1);
+      ctx.beginPath();
+      state.history.forEach((v, idx) => {
+        const x = idx * step;
+        const y = h - pad - (Math.min(v, maxVal) / maxVal) * (h - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      ctx.lineTo(w, h - pad);
+      ctx.lineTo(0, h - pad);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+      grad.addColorStop(0, fillTop);
+      grad.addColorStop(1, 'rgba(11,13,18,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    /* ---------------- RENDER FUNCTIONS ---------------- */
+    function renderPreview() {
+      const box = $('previewContainer');
+      const badge = $('previewBadge');
+      if (config.previewUrl) {
+        badge.textContent = 'Shared Feed';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-healthy/20 text-healthy border border-healthy/30';
+        const safeUrl = escapeHtml(config.previewUrl);
+        box.innerHTML = `<iframe src="${safeUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen"></iframe>`;
+      } else {
+        badge.textContent = config.role === 'host' ? 'Host API' : 'OBS Only';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rise/20 text-rise border border-rise/30';
+        const isLost = config.role === 'host' && (!state.mtxReady || state.bitrateKbps <= 0);
+        box.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center relative" style="background: linear-gradient(135deg, #0E121B 0%, #151929 100%);">
+            <div class="relative z-10 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${isLost ? 'bg-danger/20 text-danger border border-danger/40' : 'bg-cardElevated text-gray-200 border border-line'}">
+                <span class="w-2 h-2 rounded-full ${isLost ? 'bg-danger animate-ping' : (state.mtxReady ? 'bg-healthy' : 'bg-gray-500')}"></span>
+                ${config.role === 'controller' ? 'USING HOST CAMERA' : (isLost ? 'NO SIGNAL' : 'SRT FEED READY')}
+              </div>
+              <div class="text-sm font-extrabold text-white tracking-tight">${escapeHtml(config.mtxPath)}</div>
+              <div class="text-[11px] font-mono text-gray-400">Scene: ${escapeHtml(state.activeScene)} • ${config.connMode === 'cloud' ? 'Cloud OBS Relay' : 'Direct WS'}</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderScenes() {
+      const grid = $('sceneGrid');
+      grid.innerHTML = '';
+      state.scenes.forEach((name) => {
+        const active = name === state.activeScene;
+        const isBrb = name.toLowerCase().includes('brb') || name.toLowerCase().includes('offline');
+        const btn = document.createElement('button');
+        btn.className = [
+          'h-14 rounded-2xl border font-extrabold text-xs sm:text-sm px-3 transition active:scale-95 flex flex-col items-center justify-center',
+          active
+            ? (isBrb
+                ? 'bg-warn/20 border-warn text-amber-200 shadow-md shadow-warn/15'
+                : 'bg-rise/25 border-rise text-white shadow-md shadow-rise/25')
+            : 'bg-cardElevated border-line text-gray-300 hover:border-rise/40'
+        ].join(' ');
+        btn.innerHTML = `<span class="truncate max-w-full">${name}</span><span class="text-[9px] uppercase tracking-widest opacity-60">${active ? 'ACTIVE' : 'SWITCH'}</span>`;
+        btn.addEventListener('click', () => switchScene(name));
+        grid.appendChild(btn);
+      });
+      $('activeScenePill').textContent = `Active: ${state.activeScene}`;
+    }
+
+    function renderMixer() {
+      const list = $('mixerList');
+      list.innerHTML = '';
+      state.mixer.forEach((ch, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-obsidian/70 border border-line rounded-xl p-2.5 space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-gray-200 truncate">${ch.name}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-gray-400 w-9 text-right">${ch.muted ? 'MUTE' : ch.volume + '%'}</span>
+              <button data-mixer-mute="${idx}" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${ch.muted ? 'bg-danger/20 border-danger/50 text-danger' : 'bg-card border-line text-gray-300 hover:border-rise/40'}">
+                ${ch.muted ? 'Unmute' : 'Mute'}
+              </button>
+            </div>
+          </div>
+          <input data-mixer-vol="${idx}" type="range" min="0" max="100" value="${ch.volume}" class="mixer-slider w-full" />
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-mixer-mute]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-mixer-mute'));
+          state.mixer[i].muted = !state.mixer[i].muted;
+          if (state.obsConnected) {
+            obsRequest('SetInputMute', { inputName: state.mixer[i].name, inputMuted: state.mixer[i].muted });
+          }
+          renderMixer();
+        });
+      });
+
+      list.querySelectorAll('[data-mixer-vol]').forEach((slider) => {
+        slider.addEventListener('input', () => {
+          const i = Number(slider.getAttribute('data-mixer-vol'));
+          state.mixer[i].volume = Number(slider.value);
+          if (state.obsConnected) {
+            obsRequest('SetInputVolume', { inputName: state.mixer[i].name, inputVolumeMul: state.mixer[i].volume / 100 });
+          }
+          const lbl = slider.parentElement.querySelector('span.font-mono');
+          if (lbl && !state.mixer[i].muted) lbl.textContent = state.mixer[i].volume + '%';
+        });
+      });
+    }
+
+    function renderLogs() {
+      const list = $('eventLogList');
+      if (!state.logs.length) {
+        list.innerHTML = '<li class="py-4 text-center text-gray-500">No events logged yet.</li>';
+        return;
+      }
+      const badgeColor = (tag) => {
+        if (tag === 'CLIP') return 'bg-rise/20 text-rise border-rise/30';
+        if (tag === 'DROP') return 'bg-danger/20 text-danger border-danger/30';
+        if (tag === 'RECOVERY') return 'bg-healthy/20 text-healthy border-healthy/30';
+        if (tag === 'SCENE') return 'bg-warn/20 text-warn border-warn/30';
+        return 'bg-cardElevated text-gray-300 border-line';
+      };
+      list.innerHTML = state.logs.map((l) => {
+        const t = new Date(l.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return `
+          <li class="py-2.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wider shrink-0 mt-0.5 ${badgeColor(l.tag)}">${escapeHtml(l.tag)}</span>
+              <span class="text-gray-200 leading-snug break-words">${escapeHtml(l.message)}</span>
+            </div>
+            <span class="text-[10px] font-mono text-gray-500 shrink-0 mt-0.5">${t}</span>
+          </li>`;
+      }).join('');
+    }
+
+    function updateUI() {
+      const isHost = config.role === 'host';
+      const isLost = isHost && (!state.mtxReady || state.bitrateKbps <= 0);
+      const isLow = isHost && !isLost && state.bitrateKbps < config.lowBitrate;
+
+      $('topRoleModeBadge').textContent = isHost ? 'Host: MediaMTX' : 'Controller: OBS';
+      $('headerSub').textContent = `${isHost ? 'Camera Host' : 'OBS Controller'} • ${config.connMode === 'cloud' ? 'Cloud OBS Relay' : config.host}`;
+      $('sideHost').textContent = config.connMode === 'cloud' ? (config.cloudRoom || 'Cloud Relay') : config.host;
+      $('obsDeckStatus').textContent = state.obsConnected
+        ? `OBS: Connected (${config.connMode === 'cloud' ? 'Cloud' : 'Direct'})`
+        : 'OBS: Disconnected';
+      $('sideObsBadge').innerHTML = state.obsConnected
+        ? '<span class="w-2 h-2 rounded-full bg-healthy"></span>Live'
+        : '<span class="w-2 h-2 rounded-full bg-danger"></span>Off';
+      $('sideMtxBadge').innerHTML = !isHost
+        ? '<span class="w-2 h-2 rounded-full bg-rise"></span>Shared'
+        : state.mtxReady
+          ? '<span class="w-2 h-2 rounded-full bg-healthy"></span>Ready'
+          : '<span class="w-2 h-2 rounded-full bg-danger"></span>Lost';
+
+      const pill = $('headerStatusPill');
+      const banner = $('deadZoneBanner');
+      if (isLost) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-danger/20 text-danger border border-danger/40 shrink-0';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-danger animate-ping"></span>Offline';
+        banner.classList.remove('hidden');
+      } else if (isLow) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-warn/20 text-warn border border-warn/40 shrink-0';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-warn"></span>Low Bitrate';
+        banner.classList.remove('hidden');
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-healthy/15 text-healthy border border-healthy/30 shrink-0';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-healthy"></span>' + (state.obsConnected ? 'Connected' : 'Standby');
+        banner.classList.add('hidden');
+      }
+
+      $('kpiBitrate').textContent = isHost ? state.bitrateKbps.toLocaleString() : 'SHARED';
+      $('kpiBitrate').className = `text-2xl sm:text-3xl font-black font-mono ${isLost ? 'text-danger' : isLow ? 'text-warn' : 'text-healthy'}`;
+      $('kpiBitrateNote').textContent = !isHost ? 'Host streams MediaMTX' : (isLost ? 'Signal lost' : isLow ? `Below ${config.lowBitrate} kbps` : 'Above threshold');
+      $('kpiFeedDot').className = `w-2.5 h-2.5 rounded-full ${!isHost ? 'bg-rise' : (isLost ? 'bg-danger' : 'bg-healthy')}`;
+      $('kpiFeedText').textContent = !isHost ? 'HOST FEED' : (isLost ? 'OFFLINE' : 'LIVE');
+      $('kpiFeedPath').textContent = config.mtxPath;
+      $('kpiUptime').textContent = formatTimer(state.streamSeconds);
+      $('kpiStreamState').textContent = state.streaming ? 'Broadcasting Live' : 'Standby';
+      $('kpiReaders').textContent = isHost ? state.mtxReaders : '—';
+      $('kpiBytes').textContent = isHost ? (formatBytes(state.mtxBytes) + ' rx') : 'Shared camera';
+
+      const sb = $('streamToggleBtn');
+      const st = $('streamToggleText');
+      if (state.armedStop) {
+        sb.className = 'w-full h-14 sm:h-16 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide border transition flex items-center justify-center gap-2.5 active:scale-[0.98] bg-danger text-white border-rose-300 shadow-lg shadow-danger/30';
+        st.textContent = state.streaming ? 'TAP AGAIN TO CONFIRM STOP' : 'TAP AGAIN TO GO LIVE';
+      } else if (state.streaming) {
+        sb.className = 'w-full h-14 sm:h-16 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide border transition flex items-center justify-center gap-2.5 active:scale-[0.98] bg-danger/15 border-danger/50 text-danger hover:bg-danger/25';
+        st.textContent = 'LIVE • Tap to Arm Stop';
+      } else {
+        sb.className = 'w-full h-14 sm:h-16 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide border transition flex items-center justify-center gap-2.5 active:scale-[0.98] bg-healthy/15 border-healthy/40 text-healthy hover:bg-healthy/25';
+        st.textContent = 'Start Stream (Tap to Arm)';
+      }
+
+      $('recordDot').className = state.recording ? 'w-3 h-3 rounded-full bg-danger animate-pulse' : 'w-3 h-3 rounded-full bg-gray-500';
+      $('recordText').textContent = state.recording ? 'Recording' : 'Record';
+      $('micText').textContent = state.micMuted ? 'Mic Muted' : 'Mic Live';
+      $('micIcon').className = state.micMuted ? 'w-5 h-5 text-danger' : 'w-5 h-5 text-healthy';
+
+      renderScenes();
+      renderPreview();
+      drawChart();
+    }
+
+    /* ---------------- OBS WEBSOCKET v5 & CLOUD OBS RELAY ---------------- */
+    async function sha256Base64(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return btoa(String.fromCharCode(...new Uint8Array(hash)));
+    }
+
+    function obsRequest(requestType, requestData = {}) {
+      if (!obsWs || obsWs.readyState !== WebSocket.OPEN) return;
+      if (config.connMode === 'cloud') {
+        obsWs.send(JSON.stringify({
+          type: 'obs_request',
+          room: config.cloudRoom || 'default',
+          token: config.cloudToken || '',
+          payload: { op: 6, d: { requestType, requestId: String(obsReqId++), requestData } }
+        }));
+      } else {
+        obsWs.send(JSON.stringify({ op: 6, d: { requestType, requestId: String(obsReqId++), requestData } }));
+      }
+    }
+
+    function connectOBS() {
+      if (obsWs) { obsWs.onclose = null; obsWs.close(); obsWs = null; }
+      state.obsConnected = false;
+
+      const isCloud = config.connMode === 'cloud';
+      const url = isCloud ? (config.cloudUrl || '').trim() : `ws://${config.host}:${config.obsPort}`;
+      if (!url || (isCloud && !url.startsWith('wss://') && !url.startsWith('ws://'))) {
+        updateUI();
+        return;
+      }
+
+      try { obsWs = new WebSocket(url); }
+      catch (e) { updateUI(); return; }
+
+      obsWs.onopen = () => {
+        if (isCloud) {
+          obsWs.send(JSON.stringify({
+            type: 'join_room',
+            room: config.cloudRoom || 'default',
+            token: config.cloudToken || ''
+          }));
+          state.obsConnected = true;
+          obsRequest('GetSceneList');
+          obsRequest('GetStreamStatus');
+          obsRequest('GetRecordStatus');
+          addLog('SYSTEM', `Connected to Cloud OBS Relay (${config.cloudRoom || 'default'})`);
+          updateUI();
+        }
+      };
+
+      obsWs.onmessage = async (evt) => {
+        try {
+          const raw = JSON.parse(evt.data);
+          const msg = isCloud && raw.payload ? raw.payload : raw;
+          if (msg.op === 0) {
+            const identify = { rpcVersion: 1 };
+            const auth = msg.d.authentication;
+            if (auth && config.obsPass) {
+              const secret = await sha256Base64(config.obsPass + auth.salt);
+              identify.authentication = await sha256Base64(secret + auth.challenge);
+            }
+            const idPayload = { op: 1, d: identify };
+            obsWs.send(isCloud ? JSON.stringify({ type: 'obs_request', room: config.cloudRoom, payload: idPayload }) : JSON.stringify(idPayload));
+          } else if (msg.op === 2) {
+            state.obsConnected = true;
+            obsRequest('GetSceneList');
+            obsRequest('GetStreamStatus');
+            obsRequest('GetRecordStatus');
+            addLog('SYSTEM', `Connected to OBS at ${config.host}:${config.obsPort}`);
+            updateUI();
+          } else if (msg.op === 5) {
+            const { eventType, eventData } = msg.d;
+            if (eventType === 'CurrentProgramSceneChanged') state.activeScene = eventData.sceneName;
+            if (eventType === 'StreamStateChanged') state.streaming = !!eventData.outputActive;
+            if (eventType === 'RecordStateChanged') state.recording = !!eventData.outputActive;
+            updateUI();
+          } else if (msg.op === 7 && msg.d.requestStatus?.result) {
+            const { requestType, responseData } = msg.d;
+            if (requestType === 'GetSceneList') {
+              const names = responseData.scenes.map((s) => s.sceneName).reverse();
+              if (names.length) state.scenes = names;
+              state.activeScene = responseData.currentProgramSceneName || state.activeScene;
+            } else if (requestType === 'GetStreamStatus') {
+              state.streaming = !!responseData.outputActive;
+              state.streamSeconds = Math.floor((responseData.outputDuration || 0) / 1000);
+            } else if (requestType === 'GetRecordStatus') {
+              state.recording = !!responseData.outputActive;
+            }
+            updateUI();
+          }
+        } catch (err) {}
+      };
+      obsWs.onclose = () => { state.obsConnected = false; updateUI(); };
+    }
+
+    /* ---------------- MEDIAMTX POLLING (HOST ONLY) ---------------- */
+    async function pollMediaMTX() {
+      if (config.role !== 'host') {
+        state.mtxConnected = false;
+        state.mtxReady = false;
+        state.bitrateKbps = 0;
+        updateUI();
+        return;
+      }
+
+      const wasLost = !state.mtxReady || state.bitrateKbps <= 0;
+      const mtxHost = config.mtxHost || config.host;
+
+      try {
+        const res = await fetch(`http://${mtxHost}:${config.mtxPort}/v3/paths/get/${config.mtxPath}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const now = Date.now();
+        const bytes = data.bytesReceived || 0;
+        state.mtxConnected = true;
+        state.mtxReady = !!data.ready;
+        state.mtxReaders = Array.isArray(data.readers) ? data.readers.length : 0;
+        state.mtxBytes = bytes;
+        if (state.prevBytes !== null && state.prevTime !== null && state.mtxReady) {
+          const dt = (now - state.prevTime) / 1000;
+          state.bitrateKbps = dt > 0 ? Math.round((Math.max(0, bytes - state.prevBytes) * 8) / dt / 1000) : 0;
+        } else if (!state.mtxReady) {
+          state.bitrateKbps = 0;
+        }
+        state.prevBytes = bytes;
+        state.prevTime = now;
+      } catch (e) {
+        state.mtxConnected = false;
+        state.mtxReady = false;
+        state.bitrateKbps = 0;
+      }
+
+      const nowLost = !state.mtxReady || state.bitrateKbps < config.lowBitrate;
+      if (!wasLost && state.bitrateKbps === 0) addLog('DROP', 'Signal lost (0 kbps) on ' + config.mtxPath);
+      if (wasLost && state.mtxReady && state.bitrateKbps >= config.lowBitrate) {
+        addLog('RECOVERY', `Signal restored (${state.bitrateKbps} kbps)`);
+        state.lowSince = null;
+      }
+
+      if (nowLost && config.autoBrb && state.activeScene.toLowerCase() !== 'brb') {
+        if (!state.lowSince) state.lowSince = Date.now();
+        if ((Date.now() - state.lowSince) / 1000 >= config.deadTimeout) {
+          const brb = state.scenes.find((s) => s.toLowerCase().includes('brb')) || 'BRB';
+          switchScene(brb, true);
+        }
+      } else if (!nowLost) {
+        state.lowSince = null;
+      }
+
+      state.history.push(state.bitrateKbps);
+      if (state.history.length > HISTORY_LEN) state.history.shift();
+      updateUI();
+    }
+
+    function switchScene(name, isAuto = false) {
+      state.activeScene = name;
+      if (!state.scenes.includes(name)) state.scenes.push(name);
+      if (state.obsConnected) obsRequest('SetCurrentProgramScene', { sceneName: name });
+      addLog('SCENE', `${isAuto ? 'Auto-switched' : 'Switched'} scene to ${name}`);
+      showToast(`Scene: ${name}`);
+      updateUI();
+    }
+
+    function startServices() {
+      clearInterval(pollTimer);
+      clearInterval(uptimeTimer);
+      state.prevBytes = null;
+      state.prevTime = null;
+      connectOBS();
+      pollMediaMTX();
+      pollTimer = setInterval(pollMediaMTX, 2000);
+      uptimeTimer = setInterval(() => {
+        if (state.streaming) {
+          state.streamSeconds++;
+          $('kpiUptime').textContent = formatTimer(state.streamSeconds);
+        }
+      }, 1000);
+      renderMixer();
+      renderLogs();
+      updateUI();
+    }
+
+    /* ---------------- EVENTS ---------------- */
+    $('streamToggleBtn').addEventListener('click', () => {
+      if (!state.armedStop) {
+        state.armedStop = true;
+        updateUI();
+        clearTimeout(state.armedTimer);
+        state.armedTimer = setTimeout(() => { state.armedStop = false; updateUI(); }, 3500);
+        return;
+      }
+      clearTimeout(state.armedTimer);
+      state.armedStop = false;
+      state.streaming = !state.streaming;
+      if (!state.streaming) state.streamSeconds = 0;
+      if (state.obsConnected) obsRequest(state.streaming ? 'StartStream' : 'StopStream');
+      addLog('SYSTEM', state.streaming ? 'Stream started' : 'Stream stopped');
+      showToast(state.streaming ? 'Stream Live!' : 'Stream Stopped');
+      updateUI();
+    });
+
+    $('recordBtn').addEventListener('click', () => {
+      state.recording = !state.recording;
+      if (state.obsConnected) obsRequest(state.recording ? 'StartRecord' : 'StopRecord');
+      addLog('SYSTEM', state.recording ? 'Recording started' : 'Recording stopped');
+      updateUI();
+    });
+
+    $('micMuteBtn').addEventListener('click', () => {
+      state.micMuted = !state.micMuted;
+      if (state.obsConnected) obsRequest('SetInputMute', { inputName: 'Mic', inputMuted: state.micMuted });
+      showToast(state.micMuted ? 'Mic Muted' : 'Mic Live');
+      updateUI();
+    });
+
+    $('addSceneBtn').addEventListener('click', () => {
+      const name = $('customSceneInput').value.trim();
+      if (!name) return;
+      if (!state.scenes.includes(name)) state.scenes.push(name);
+      $('customSceneInput').value = '';
+      switchScene(name);
+    });
+
+    $('refreshScenesBtn').addEventListener('click', () => {
+      if (!state.obsConnected) {
+        connectOBS();
+        showToast('Reconnecting to OBS...');
+        return;
+      }
+      obsRequest('GetSceneList');
+      showToast('Synced scenes from OBS');
+    });
+
+    $('refreshFeedBtn').addEventListener('click', () => {
+      pollMediaMTX();
+      showToast('Polled MediaMTX');
+    });
+
+    $('bannerBrbBtn').addEventListener('click', () => {
+      const brb = state.scenes.find((s) => s.toLowerCase().includes('brb')) || 'BRB';
+      switchScene(brb);
+    });
+
+    document.querySelectorAll('.quick-scene-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchScene(btn.dataset.quickScene));
+    });
+
+    $('autoBrbToggle').addEventListener('change', (e) => { config.autoBrb = e.target.checked; saveConfig(); });
+    $('lowBitrateInput').addEventListener('change', (e) => { config.lowBitrate = Number(e.target.value) || 800; saveConfig(); drawChart(); });
+    $('deadTimeoutInput').addEventListener('change', (e) => { config.deadTimeout = Number(e.target.value) || 6; saveConfig(); });
+
+    $('dropMarkerBtn').addEventListener('click', () => {
+      const note = $('markerNoteInput').value.trim() || 'Quick clip marker';
+      addLog('CLIP', note);
+      $('markerNoteInput').value = '';
+      showToast('Clip marker dropped');
+    });
+
+    $('exportLogBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rise-irl-markers.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $('clearLogBtn').addEventListener('click', () => {
+      state.logs = [];
+      localStorage.removeItem(LOG_KEY);
+      renderLogs();
+      showToast('Log cleared');
+    });
+
+    const openSettings = () => { syncInputs(); $('settingsModal').classList.remove('hidden'); $('settingsModal').classList.add('flex'); };
+    const closeSettings = () => { $('settingsModal').classList.add('hidden'); $('settingsModal').classList.remove('flex'); };
+    $('topSettingsBtn').addEventListener('click', openSettings);
+    $('sideSettingsBtn').addEventListener('click', openSettings);
+    $('closeSettingsBtn').addEventListener('click', closeSettings);
+
+    $('cfgRoleHostBtn').addEventListener('click', () => { config.role = 'host'; syncSettingsModeButtons(); });
+    $('cfgRoleControllerBtn').addEventListener('click', () => { config.role = 'controller'; syncSettingsModeButtons(); });
+    $('cfgConnDirectBtn').addEventListener('click', () => { config.connMode = 'direct'; syncSettingsModeButtons(); });
+    $('cfgConnCloudBtn').addEventListener('click', () => { config.connMode = 'cloud'; syncSettingsModeButtons(); });
+
+    $('saveSettingsBtn').addEventListener('click', () => {
+      config.host = $('cfgHost').value.trim() || '100.x.y.z';
+      config.obsPort = Number($('cfgObsPort').value) || 4455;
+      config.obsPass = $('cfgObsPass').value;
+      config.cloudUrl = $('cfgCloudUrl').value.trim();
+      config.cloudRoom = $('cfgCloudRoom').value.trim();
+      config.cloudToken = $('cfgCloudToken').value;
+      config.mtxHost = $('cfgMtxHost').value.trim() || config.host;
+      config.mtxPort = Number($('cfgMtxPort').value) || 9997;
+      config.mtxPath = $('cfgMtxPath').value.trim().replace(/^\/+/, '') || 'live/camera';
+      config.previewUrl = $('cfgPreviewUrl').value.trim();
+      saveConfig();
+      closeSettings();
+      startServices();
+      showToast('Settings saved');
+    });
+
+    // Mobile tab switching
+    document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.mobileTab;
+        document.querySelectorAll('[data-tab]').forEach((sec) => {
+          sec.classList.toggle('mobile-hidden', sec.dataset.tab !== target);
+        });
+        document.querySelectorAll('.mobile-tab-btn').forEach((b) => {
+          const active = b.dataset.mobileTab === target;
+          b.className = active
+            ? 'mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold bg-rise/20 text-white'
+            : 'mobile-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-gray-400';
+        });
+        if (target === 'telemetry') setTimeout(drawChart, 50);
+      });
+    });
+
+    window.addEventListener('resize', drawChart);
+
+    // Initialize default mobile view
+    if (window.innerWidth < 1024) {
+      document.querySelectorAll('[data-tab]').forEach((sec) => {
+        sec.classList.toggle('mobile-hidden', sec.dataset.tab !== 'telemetry');
+      });
+    }
+
+    /* ---------------- USERS, AUTH & SESSION ---------------- */
+    function loadUsers() {
+      try {
+        const saved = localStorage.getItem(USERS_KEY);
+        users = saved ? JSON.parse(saved) : [...DEFAULT_USERS];
+        if (!Array.isArray(users) || !users.length) users = [...DEFAULT_USERS];
+      } catch (e) {
+        users = [...DEFAULT_USERS];
+      }
+      try {
+        const savedPending = localStorage.getItem(PENDING_USERS_KEY);
+        pendingUsers = savedPending ? JSON.parse(savedPending) : [];
+        if (!Array.isArray(pendingUsers)) pendingUsers = [];
+      } catch (e) {
+        pendingUsers = [];
+      }
+      saveUsers();
+      savePendingUsers();
+    }
+
+    function saveUsers() {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) {}
+    }
+
+    function savePendingUsers() {
+      try { localStorage.setItem(PENDING_USERS_KEY, JSON.stringify(pendingUsers)); } catch (e) {}
+    }
+
+    function loadTutorialState() {
+      try {
+        const saved = localStorage.getItem(TUTORIAL_KEY);
+        if (saved) tutorialState = { completed: {}, hideAuto: false, os: tutorialState.os, roleTrack: config.role || 'host', ...JSON.parse(saved) };
+      } catch (e) {}
+      if (tutorialState.os !== 'mac' && tutorialState.os !== 'windows') tutorialState.os = 'windows';
+      if (tutorialState.roleTrack !== 'host' && tutorialState.roleTrack !== 'controller') tutorialState.roleTrack = config.role || 'host';
+      if ($('dontShowTutorialAgain')) $('dontShowTutorialAgain').checked = !!tutorialState.hideAuto;
+    }
+
+    function saveTutorialState() {
+      try { localStorage.setItem(TUTORIAL_KEY, JSON.stringify(tutorialState)); } catch (e) {}
+    }
+
+    function applySessionUI() {
+      if (!currentUser) return;
+      $('sideUserName').textContent = currentUser.username;
+      $('sideUserRole').textContent = currentUser.role;
+      const isAdmin = currentUser.role === 'Admin';
+      $('sideAdminBtn').classList.toggle('hidden', !isAdmin);
+      $('topAdminBtn').classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) {
+        revealedPasswords = {};
+        if ($('usersListContainer')) $('usersListContainer').innerHTML = '';
+        if ($('pendingUsersContainer')) $('pendingUsersContainer').innerHTML = '';
+        return;
+      }
+      renderPendingUsers();
+      renderUsersList();
+    }
+
+    function enterApp(user, showWizardIfFirst = false) {
+      currentUser = user;
+      $('loginGate').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      applySessionUI();
+      loadState();
+      loadTutorialState();
+      renderTutorial();
+      startServices();
+      if (showWizardIfFirst && !tutorialState.hideAuto) {
+        openTutorial();
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      clearInterval(pollTimer);
+      clearInterval(uptimeTimer);
+      if (obsWs) { obsWs.onclose = null; obsWs.close(); obsWs = null; }
+      $('appShell').classList.add('hidden');
+      $('loginGate').classList.remove('hidden');
+      $('loginPassword').value = '';
+      $('loginError').classList.add('hidden');
+      showToast('Logged out');
+    }
+
+    $('toggleLoginPass').addEventListener('click', () => {
+      const inp = $('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    $('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = $('loginUsername').value.trim();
+      const p = $('loginPassword').value;
+      const isPending = pendingUsers.some((acc) => acc.username.toLowerCase() === u.toLowerCase());
+      if (isPending) {
+        $('loginError').textContent = 'Account pending admin approval. You cannot sign in yet.';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+      const found = users.find((acc) => acc.username.toLowerCase() === u.toLowerCase() && acc.password === p);
+      if (!found) {
+        $('loginError').textContent = 'Invalid username or password.';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+      $('loginError').classList.add('hidden');
+      const payload = JSON.stringify({ username: found.username, role: found.role });
+      if ($('loginRemember').checked) {
+        localStorage.setItem(SESSION_KEY, payload);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, payload);
+      }
+      enterApp(found, true);
+    });
+
+    const openRegister = () => {
+      $('registerFeedback').classList.add('hidden');
+      $('registerForm').reset();
+      $('registerModal').classList.remove('hidden');
+      $('registerModal').classList.add('flex');
+    };
+    const closeRegister = () => {
+      $('registerModal').classList.add('hidden');
+      $('registerModal').classList.remove('flex');
+    };
+    $('openRegisterBtn').addEventListener('click', openRegister);
+    $('closeRegisterBtn').addEventListener('click', closeRegister);
+
+    $('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = $('regUsername').value.trim();
+      const password = $('regPassword').value;
+      const fb = $('registerFeedback');
+      if (!username || !password) {
+        fb.className = 'rounded-xl px-3.5 py-2.5 text-xs font-semibold border border-danger/40 bg-danger/15 text-rose-200';
+        fb.textContent = 'Username and password are required.';
+        fb.classList.remove('hidden');
+        return;
+      }
+      const existsApproved = users.some((u) => u.username.toLowerCase() === username.toLowerCase());
+      const existsPending = pendingUsers.some((u) => u.username.toLowerCase() === username.toLowerCase());
+      if (existsApproved || existsPending) {
+        fb.className = 'rounded-xl px-3.5 py-2.5 text-xs font-semibold border border-warn/40 bg-warn/15 text-amber-200';
+        fb.textContent = existsPending
+          ? 'That username is already waiting for admin approval.'
+          : 'That username already exists.';
+        fb.classList.remove('hidden');
+        return;
+      }
+      pendingUsers.push({ username, password, role: 'Member', requestedAt: new Date().toISOString() });
+      savePendingUsers();
+      fb.className = 'rounded-xl px-3.5 py-2.5 text-xs font-semibold border border-healthy/40 bg-healthy/15 text-emerald-200';
+      fb.textContent = 'Account created! Sign-in is blocked until an Admin approves it.';
+      fb.classList.remove('hidden');
+      $('registerForm').reset();
+      if (currentUser?.role === 'Admin') renderPendingUsers();
+    });
+
+    const openAdmin = () => {
+      if (currentUser?.role !== 'Admin') {
+        showToast('Admin access required');
+        return;
+      }
+      renderPendingUsers();
+      renderUsersList();
+      $('adminModal').classList.remove('hidden');
+      $('adminModal').classList.add('flex');
+    };
+    const closeAdmin = () => {
+      $('adminModal').classList.add('hidden');
+      $('adminModal').classList.remove('flex');
+    };
+    $('sideAdminBtn').addEventListener('click', openAdmin);
+    $('topAdminBtn').addEventListener('click', openAdmin);
+    $('closeAdminBtn').addEventListener('click', closeAdmin);
+
+    function renderPendingUsers() {
+      const box = $('pendingUsersContainer');
+      const count = pendingUsers.length;
+      if ($('pendingCountLabel')) $('pendingCountLabel').textContent = `${count} pending`;
+      if ($('sidePendingBadge')) {
+        $('sidePendingBadge').textContent = String(count);
+        $('sidePendingBadge').classList.toggle('hidden', count === 0);
+      }
+      if ($('topPendingBadge')) {
+        $('topPendingBadge').textContent = String(count);
+        $('topPendingBadge').classList.toggle('hidden', count === 0);
+      }
+      if (!box) return;
+      if (!count) {
+        box.innerHTML = '<div class="bg-obsidian border border-line rounded-xl p-3 text-xs text-gray-500 text-center">No accounts waiting for approval.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      pendingUsers.forEach((acc, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-obsidian border border-amber-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${escapeHtml(acc.username)}</div>
+            <div class="text-[10px] text-amber-300">Pending approval</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-approve-user="${idx}" type="button" class="px-2.5 py-1 rounded-lg bg-healthy/20 hover:bg-healthy/30 border border-healthy/40 text-healthy font-bold text-[10px]">Approve</button>
+            <button data-reject-user="${idx}" type="button" class="px-2.5 py-1 rounded-lg bg-danger/15 hover:bg-danger/25 border border-danger/30 text-danger font-bold text-[10px]">Deny</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+
+      box.querySelectorAll('[data-approve-user]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.approveUser);
+          const acc = pendingUsers[idx];
+          if (!acc) return;
+          users.push({ username: acc.username, password: acc.password, role: acc.role || 'Member' });
+          pendingUsers.splice(idx, 1);
+          saveUsers();
+          savePendingUsers();
+          renderPendingUsers();
+          renderUsersList();
+          showToast(`Approved ${acc.username}`);
+        });
+      });
+
+      box.querySelectorAll('[data-reject-user]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.rejectUser);
+          const acc = pendingUsers[idx];
+          if (!acc) return;
+          pendingUsers.splice(idx, 1);
+          savePendingUsers();
+          renderPendingUsers();
+          showToast(`Denied ${acc.username}`);
+        });
+      });
+    }
+
+    $('sideLogoutBtn').addEventListener('click', logout);
+    $('topLogoutBtn').addEventListener('click', logout);
+
+    /* ---------------- ADMIN USER MANAGEMENT ---------------- */
+    function renderUsersList() {
+      const box = $('usersListContainer');
+      if (!box) return;
+      if (currentUser?.role !== 'Admin') {
+        box.innerHTML = '';
+        revealedPasswords = {};
+        return;
+      }
+      box.innerHTML = '';
+      users.forEach((acc, idx) => {
+        const revealed = !!revealedPasswords[acc.username];
+        const row = document.createElement('div');
+        row.className = 'bg-obsidian border border-line rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-white">${escapeHtml(acc.username)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${acc.role === 'Admin' ? 'bg-rise/20 text-rise border border-rise/30' : 'bg-healthy/15 text-healthy border border-healthy/30'}">${escapeHtml(acc.role)}</span>
+            </div>
+            <div class="font-mono text-[11px] text-gray-400 mt-0.5">${revealed ? escapeHtml(acc.password) : '••••••••'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-reveal-user="${escapeHtml(acc.username)}" type="button" class="px-2 py-1 rounded-lg bg-card border border-line text-gray-300 hover:text-white text-[10px] font-bold">${revealed ? 'Hide' : 'Show'}</button>
+            <button data-pass-user="${idx}" type="button" class="px-2 py-1 rounded-lg bg-card border border-line text-rise hover:border-rise/50 text-[10px] font-bold">Pass</button>
+            ${acc.username !== currentUser?.username ? `<button data-del-user="${idx}" type="button" class="px-2 py-1 rounded-lg bg-danger/15 border border-danger/30 text-danger text-[10px] font-bold">Del</button>` : ''}
+          </div>
+        `;
+        box.appendChild(row);
+      });
+
+      box.querySelectorAll('[data-reveal-user]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const name = b.dataset.revealUser;
+          revealedPasswords[name] = !revealedPasswords[name];
+          renderUsersList();
+        });
+      });
+
+      box.querySelectorAll('[data-pass-user]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.passUser);
+          const existingRow = b.closest('.bg-obsidian');
+          if (!existingRow || existingRow.querySelector('.pass-edit-form')) return;
+          const form = document.createElement('div');
+          form.className = 'pass-edit-form w-full flex items-center gap-2 pt-2 mt-2 border-t border-line';
+          form.innerHTML = `
+            <input type="text" placeholder="New password for ${escapeHtml(users[idx].username)}" class="flex-1 bg-card border border-line rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rise" />
+            <button type="button" class="save-pass px-2.5 py-1.5 rounded-lg bg-rise text-white text-[10px] font-bold">Save</button>
+            <button type="button" class="cancel-pass px-2.5 py-1.5 rounded-lg bg-card border border-line text-gray-300 text-[10px] font-bold">Cancel</button>
+          `;
+          existingRow.appendChild(form);
+          const inp = form.querySelector('input');
+          inp.focus();
+          form.querySelector('.save-pass').addEventListener('click', () => {
+            const next = inp.value.trim();
+            if (!next) { showToast('Password cannot be empty'); return; }
+            users[idx].password = next;
+            saveUsers();
+            renderUsersList();
+            showToast('Password updated');
+          });
+          form.querySelector('.cancel-pass').addEventListener('click', () => form.remove());
+        });
+      });
+
+      box.querySelectorAll('[data-del-user]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.delUser);
+          const name = users[idx].username;
+          users.splice(idx, 1);
+          saveUsers();
+          renderUsersList();
+          showToast(`Removed ${name}`);
+        });
+      });
+    }
+
+    $('addUserBtn').addEventListener('click', () => {
+      const username = $('newUserName').value.trim();
+      const password = $('newUserPass').value.trim();
+      const role = $('newUserRole').value;
+      if (!username || !password) {
+        showToast('Enter username & password');
+        return;
+      }
+      if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Username already exists');
+        return;
+      }
+      users.push({ username, password, role });
+      saveUsers();
+      $('newUserName').value = '';
+      $('newUserPass').value = '';
+      renderUsersList();
+      showToast(`Added ${username}`);
+    });
+
+    $('exportUsersBtn').addEventListener('click', () => {
+      if (currentUser?.role !== 'Admin') {
+        showToast('Admin access required');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(users, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rise-irl-users.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported users JSON');
+    });
+
+    $('importUsersInput').addEventListener('change', (e) => {
+      if (currentUser?.role !== 'Admin') {
+        showToast('Admin access required');
+        e.target.value = '';
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed) && parsed.every((u) => u.username && u.password)) {
+            users = parsed;
+            saveUsers();
+            renderUsersList();
+            showToast('Imported users JSON');
+          } else {
+            showToast('Invalid users JSON format');
+          }
+        } catch (err) {
+          showToast('Failed to read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /* ---------------- INTERACTIVE SETUP & TEST TUTORIAL ---------------- */
+    function getStepDesc(step) {
+      return step.descByOs?.[tutorialState.os] || step.desc || '';
+    }
+
+    function getStepSnippet(step) {
+      return step.snippetByOs?.[tutorialState.os] || step.snippet || '';
+    }
+
+    function syncOsToggleButtons() {
+      const isMac = tutorialState.os === 'mac';
+      const isHostTrack = tutorialState.roleTrack === 'host';
+      const activeCls = 'px-2.5 py-1 rounded-lg bg-rise text-white transition';
+      const idleCls = 'px-2.5 py-1 rounded-lg text-gray-400 hover:text-white transition';
+      $('guideOsMac').className = isMac ? activeCls : idleCls;
+      $('wizOsMac').className = isMac ? activeCls : idleCls;
+      $('guideOsWin').className = !isMac ? activeCls : idleCls;
+      $('wizOsWin').className = !isMac ? activeCls : idleCls;
+
+      $('guideRoleHost').className = isHostTrack ? activeCls : idleCls;
+      $('guideRoleController').className = !isHostTrack ? activeCls : idleCls;
+      $('wizRoleHost').className = isHostTrack ? activeCls : idleCls;
+      $('wizRoleController').className = !isHostTrack ? activeCls : idleCls;
+
+      if ($('settingsObsTip')) {
+        $('settingsObsTip').textContent = isMac
+          ? '1. Tailscale + OBS Blade: OBS → Settings → WebSocket Server Settings (port 4455), or use a Cloud OBS Relay wss:// bridge.'
+          : '1. Tailscale + OBS Blade: OBS → Tools → WebSocket Server Settings (port 4455), or use a Cloud OBS Relay wss:// bridge.';
+      }
+      if ($('settingsMtxTip')) {
+        $('settingsMtxTip').textContent = '2. Only the Camera Host runs MediaMTX; everyone else chooses Stream Controller.';
+      }
+      if ($('settingsHostTip')) {
+        $('settingsHostTip').textContent = '3. Add or sync scenes in OBS Scene Switcher to jump between IRL, Desktop, and BRB.';
+      }
+    }
+
+    function setGuideOs(os) {
+      tutorialState.os = os === 'mac' ? 'mac' : 'windows';
+      saveTutorialState();
+      renderTutorial();
+    }
+
+    function setGuideRole(role) {
+      tutorialState.roleTrack = role === 'controller' ? 'controller' : 'host';
+      saveTutorialState();
+      renderTutorial();
+    }
+
+    function renderStepCard(step, targetPrefix) {
+      const checked = !!tutorialState.completed[step.id];
+      const div = document.createElement('div');
+      div.className = `rounded-xl border p-3.5 space-y-2.5 transition ${checked ? 'bg-healthy/5 border-healthy/40' : 'bg-obsidian/80 border-line'}`;
+      let extraHtml = '';
+      const snippet = getStepSnippet(step);
+
+      if (snippet) {
+        extraHtml = `
+          <div class="relative bg-black/50 border border-line rounded-lg p-2.5 pr-16 font-mono text-[11px] text-emerald-300 overflow-x-auto whitespace-pre">${snippet.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+            <button data-copy-snippet="${step.id}" type="button" class="absolute top-2 right-2 px-2 py-1 rounded bg-card border border-line text-[10px] font-sans font-bold text-gray-200 hover:border-rise/50">Copy</button>
+          </div>`;
+      } else if (step.isTestStep) {
+        const badge = (res) => {
+          if (!res) return '<span class="text-[10px] text-gray-500">Not run</span>';
+          if (res.status === 'pass') return `<span class="text-[10px] font-bold text-healthy">PASS • ${res.msg}</span>`;
+          if (res.status === 'warn') return `<span class="text-[10px] font-bold text-warn">WARN • ${res.msg}</span>`;
+          return `<span class="text-[10px] font-bold text-danger">FAIL • ${res.msg}</span>`;
+        };
+        extraHtml = `
+          <div class="flex flex-wrap gap-2">
+            <button data-run-live-test type="button" class="px-3 py-2 rounded-lg bg-rise hover:bg-riseHover text-white font-bold text-xs transition">Test Connection</button>
+            <button data-run-deadzone-test type="button" class="px-3 py-2 rounded-lg bg-danger/15 hover:bg-danger/25 border border-danger/30 text-danger font-bold text-xs transition">Test Dead Zone</button>
+            <button data-run-marker-test type="button" class="px-3 py-2 rounded-lg bg-healthy/15 hover:bg-healthy/25 border border-healthy/30 text-healthy font-bold text-xs transition">Test Clip Marker</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+            <div class="bg-card border border-line rounded-lg p-2 flex items-center justify-between gap-2">
+              <span class="text-gray-400">OBS WS:</span>${badge(lastTestResults.obs)}
+            </div>
+            <div class="bg-card border border-line rounded-lg p-2 flex items-center justify-between gap-2">
+              <span class="text-gray-400">MediaMTX:</span>${badge(lastTestResults.mtx)}
+            </div>
+          </div>`;
+      }
+
+      div.innerHTML = `
+        <label class="flex items-start gap-3 cursor-pointer select-none">
+          <input data-step-check="${step.id}" type="checkbox" class="mt-0.5 w-4 h-4 accent-healthy rounded shrink-0" ${checked ? 'checked' : ''} />
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white">${step.title}</div>
+            <p class="text-[11px] text-gray-400 leading-relaxed mt-0.5">${getStepDesc(step)}</p>
+          </div>
+        </label>
+        ${extraHtml}
+      `;
+      return div;
+    }
+
+    function bindTutorialEvents(container) {
+      container.querySelectorAll('[data-step-check]').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          tutorialState.completed[e.target.dataset.stepCheck] = e.target.checked;
+          saveTutorialState();
+          renderTutorial();
+        });
+      });
+
+      container.querySelectorAll('[data-copy-snippet]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const steps = tutorialState.roleTrack === 'controller' ? CONTROLLER_STEPS : HOST_STEPS;
+          const step = steps.find((s) => s.id === btn.dataset.copySnippet);
+          const snippet = step ? getStepSnippet(step) : '';
+          if (!snippet) return;
+          const ta = document.createElement('textarea');
+          ta.value = snippet;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Snippet copied!');
+        });
+      });
+
+      container.querySelectorAll('[data-run-live-test]').forEach((btn) => {
+        btn.addEventListener('click', runLiveConnectionTest);
+      });
+
+      container.querySelectorAll('[data-run-deadzone-test]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const brb = state.scenes.find((s) => s.toLowerCase().includes('brb')) || 'BRB';
+          switchScene(brb, true);
+          closeTutorial();
+        });
+      });
+
+      container.querySelectorAll('[data-run-marker-test]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          addLog('CLIP', 'Test clip marker from Setup Guide');
+          showToast('Test clip marker added!');
+        });
+      });
+    }
+
+    function renderTutorial() {
+      syncOsToggleButtons();
+      const steps = tutorialState.roleTrack === 'controller' ? CONTROLLER_STEPS : HOST_STEPS;
+      const done = steps.filter((s) => tutorialState.completed[s.id]).length;
+      const total = steps.length;
+      const pct = Math.round((done / total) * 100);
+      $('topGuideProgress').textContent = `${done}/${total}`;
+      $('guideProgressBadge').textContent = `${done} / ${total} steps checked`;
+      $('wizardProgressBar').style.width = `${pct}%`;
+
+      const inlineBox = $('guideInlineChecklist');
+      const wizBox = $('wizardChecklist');
+      inlineBox.innerHTML = '';
+      wizBox.innerHTML = '';
+      steps.forEach((step) => {
+        inlineBox.appendChild(renderStepCard(step, 'inline'));
+        wizBox.appendChild(renderStepCard(step, 'wiz'));
+      });
+      bindTutorialEvents(inlineBox);
+      bindTutorialEvents(wizBox);
+    }
+
+    async function runLiveConnectionTest() {
+      if (config.role === 'host') {
+        const mtxHost = config.mtxHost || config.host;
+        try {
+          const res = await fetch(`http://${mtxHost}:${config.mtxPort}/v3/paths/get/${config.mtxPath}`, { cache: 'no-store' });
+          lastTestResults.mtx = res.ok
+            ? { status: 'pass', msg: 'Reachable' }
+            : { status: 'fail', msg: `HTTP ${res.status}` };
+        } catch (e) {
+          lastTestResults.mtx = { status: 'fail', msg: 'Unreachable (check CORS/IP)' };
+        }
+      } else {
+        lastTestResults.mtx = { status: 'pass', msg: 'Shared from Host' };
+      }
+
+      lastTestResults.obs = state.obsConnected
+        ? { status: 'pass', msg: 'Connected' }
+        : { status: 'fail', msg: 'Not connected (check WS/Relay)' };
+
+      if (lastTestResults.obs.status === 'pass' && lastTestResults.mtx.status === 'pass') {
+        tutorialState.completed[config.role === 'host' ? 'host_verify' : 'ctrl_verify'] = true;
+        saveTutorialState();
+      }
+      renderTutorial();
+      showToast('Connection test finished');
+    }
+
+    const openTutorial = () => { $('tutorialModal').classList.remove('hidden'); $('tutorialModal').classList.add('flex'); };
+    const closeTutorial = () => { $('tutorialModal').classList.add('hidden'); $('tutorialModal').classList.remove('flex'); };
+
+    $('openTutorialModalBtn').addEventListener('click', openTutorial);
+    $('topGuideBtn').addEventListener('click', openTutorial);
+    $('closeTutorialBtn').addEventListener('click', closeTutorial);
+    $('guideRoleHost').addEventListener('click', () => setGuideRole('host'));
+    $('guideRoleController').addEventListener('click', () => setGuideRole('controller'));
+    $('wizRoleHost').addEventListener('click', () => setGuideRole('host'));
+    $('wizRoleController').addEventListener('click', () => setGuideRole('controller'));
+    $('guideOsMac').addEventListener('click', () => setGuideOs('mac'));
+    $('guideOsWin').addEventListener('click', () => setGuideOs('windows'));
+    $('wizOsMac').addEventListener('click', () => setGuideOs('mac'));
+    $('wizOsWin').addEventListener('click', () => setGuideOs('windows'));
+    $('doneTutorialBtn').addEventListener('click', () => {
+      tutorialState.hideAuto = !!$('dontShowTutorialAgain')?.checked;
+      saveTutorialState();
+      closeTutorial();
+    });
+
+    /* ---------------- BOOT ---------------- */
+    loadUsers();
+    const savedSession = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      try {
+        const s = JSON.parse(savedSession);
+        const match = users.find((u) => u.username === s.username);
+        if (match) enterApp(match, false);
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
